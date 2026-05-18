@@ -1,28 +1,30 @@
 package com.ai.trainingbot.ai.orchestrator;
 
-import com.ai.trainingbot.ai.memory.ConversationMemoryService;
 import com.ai.trainingbot.ai.rag.RetrievalService;
 import com.ai.trainingbot.dto.request.ChatRequest;
 import com.ai.trainingbot.dto.response.ChatResponse;
 import com.ai.trainingbot.entity.User;
 import com.ai.trainingbot.enums.IntentType;
+import com.ai.trainingbot.service.ConversationQueryService;
 import com.ai.trainingbot.service.QuizService;
 import com.ai.trainingbot.service.RecommendationService;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Component;
 import reactor.core.publisher.Mono;
 
-@Service
+@Component
 @RequiredArgsConstructor
-@Slf4j
 public class AIOrchestrator {
 
     private final IntentClassifier intentClassifier;
-    private final RetrievalService retrievalService;
+
     private final QuizService quizService;
+
     private final RecommendationService recommendationService;
-    private final ConversationMemoryService memoryService;
+
+    private final RetrievalService retrievalService;
+
+    private final ConversationQueryService queryService;
 
     public Mono<ChatResponse> process(
             ChatRequest request,
@@ -30,17 +32,40 @@ public class AIOrchestrator {
     ) {
 
         IntentType intent =
-                intentClassifier.classify(request.getMessage());
+                intentClassifier.classify(
+                        request.getMessage()
+                );
 
         return switch (intent) {
 
-            case QUIZ -> quizService.handleQuiz(request, user);
+            case QUIZ -> quizService.handleQuiz(
+                    request,
+                    user
+            );
 
-            case RECOMMENDATION -> recommendationService.generate(user);
+            case RECOMMENDATION -> recommendationService.generate(
+                    user
+            );
 
-            case KNOWLEDGE -> retrievalService.answer(request, user);
+            case LEADERBOARD -> queryService.leaderboard();
 
-            default -> retrievalService.answer(request, user);
+            case USER_SCORE -> queryService.latestQuizResult(
+                    user
+            );
+
+            case QUIZ_HISTORY -> queryService.quizHistory(
+                    user
+            );
+
+            case KNOWLEDGE -> retrievalService.answer(
+                    request,
+                    user
+            );
+
+            default -> retrievalService.answer(
+                    request,
+                    user
+            );
         };
     }
 }

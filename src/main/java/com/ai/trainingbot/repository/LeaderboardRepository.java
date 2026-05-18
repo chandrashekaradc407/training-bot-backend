@@ -12,6 +12,7 @@ public interface LeaderboardRepository
 
     List<Leaderboard> findTop10ByOrderByScoreDesc();
 
+
     List<Leaderboard> findAllByOrderByScoreDesc();
 
     Optional<Leaderboard> findByUser(User user);

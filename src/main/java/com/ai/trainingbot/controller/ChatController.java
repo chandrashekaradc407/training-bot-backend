@@ -50,14 +50,37 @@ public class ChatController {
     }
 
     @GetMapping(
-            value = "/stream",
+            value = "/stream/old",
             produces =
                     MediaType.TEXT_EVENT_STREAM_VALUE
     )
-    public Flux<String> stream(
+    public Flux<String> streamOld(
             @RequestParam String message
     ) {
 
         return streamingService.stream(message);
+    }
+
+    @GetMapping(
+            value = "/stream",
+            produces = MediaType.TEXT_EVENT_STREAM_VALUE
+    )
+    public Flux<String> stream(
+            @RequestParam String message,
+            Authentication authentication
+    ) {
+
+        String email =
+                authentication.getName();
+
+        User user =
+                userRepository.findByEmail(email)
+                        .orElseThrow(() ->
+                                new RuntimeException(
+                                        "User not found"
+                                )
+                        );
+
+        return chatService.stream(message, user);
     }
 }
