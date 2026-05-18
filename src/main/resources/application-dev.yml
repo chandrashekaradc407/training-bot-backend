@@ -1,0 +1,42 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: training-bot-backend
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/training_bot
+    username: root
+    password: tiger
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+
+jwt:
+  secret: ${JWT_SECRET:myLocalDevelopmentSecretKeyThatIsLongEnough32Chars}
+  expiration: 86400000
+
+ollama:
+#  base-url: http://ollama:11434
+  base-url: http://localhost:11434
+  chat-model: llama3.1
+  embedding-model: nomic-embed-text
+
+vector:
+  postgres:
+    url: jdbc:postgresql://pgvector:5432/vectordb
+    username: postgres
+    password: postgres
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
+logging:
+  level:
+    root: INFO
